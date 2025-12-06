@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJ Bicycle Trading - Inventory Records System</title>
+    <link rel="stylesheet" href="bicycle.css">
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-box">
+                <div class="login-header">
+                    <h1>🚴 AJ Bicycle Trading</h1>
+                    <p class="subtitle">Inventory Records System</p>
+                </div>
+                
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="username">👤 Username:</label>
+                        <input type="text" id="username" name="username" placeholder="Enter username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">🔐 Password:</label>
+                        <input type="password" id="password" name="password" placeholder="Enter password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="role">👨‍💼 Role:</label>
+                        <select id="role" name="role" required>
+                            <option value="">-- Select Role --</option>
+                            <option value="manager">Manager/Administrator</option>
+                            <option value="staff">Staff/Cashier</option>
+                            <option value="customer">Customer</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-login">🔓 Login</button>
+                </form>
+                
+                <div class="login-info">
+                    <p><strong>Demo Credentials:</strong></p>
+                    <p>Manager: admin / admin</p>
+                    <p>Staff: staff / staff</p>
+                    <p>Customer: any username / any password</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manager Dashboard -->
+    <div id="managerPage" class="page">
+        <nav class="navbar">
+            <div class="nav-container">
+                <h2 class="nav-title">AJ Bicycle Trading - Manager Dashboard</h2>
+                <div class="nav-user">
+                    <span id="managerUsername">Welcome, Manager</span>
+                    <button class="btn btn-logout" onclick="handleLogout()">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <aside class="sidebar">
+                <ul class="menu-list">
+                    <li><a href="#" onclick="showManagerModule('userManagement')" class="menu-item active">👥 User Management</a></li>
+                    <li><a href="#" onclick="showManagerModule('productManagement')" class="menu-item">📦 Product Management</a></li>
+                    <li><a href="#" onclick="showManagerModule('salesMonitoring')" class="menu-item">💰 Sales Monitoring</a></li>
+                    <li><a href="#" onclick="showManagerModule('reportGeneration')" class="menu-item">📊 Report Generation</a></li>
+                    <li><a href="#" onclick="showManagerModule('systemLogs')" class="menu-item">📋 System Logs</a></li>
+                    <li><a href="#" onclick="showManagerModule('dataBackup')" class="menu-item">💾 Data Backup</a></li>
+                </ul>
+            </aside>
+
+            <main class="main-content">
+                <!-- User Management Module -->
+                <div id="userManagement" class="module active">
+                    <h2>User Management</h2>
+                    <p>Manage staff accounts, assign roles, and control access levels</p>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-success" onclick="toggleForm('addUserForm')">+ Add New User</button>
+                        <button class="btn btn-info" onclick="loadUsers()">View All Users</button>
+                    </div>
+
+                    <form id="addUserForm" class="form-modal" style="display:none;">
+                        <h3>Add New User</h3>
+                        <div class="form-group">
+                            <label for="newUsername">Username:</label>
+                            <input type="text" id="newUsername" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newEmail">Email:</label>
+                            <input type="email" id="newEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newPassword">Password:</label>
+                            <input type="password" id="newPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newRole">Role:</label>
+                            <select id="newRole" required>
+                                <option value="staff">Staff/Cashier</option>
+                                <option value="manager">Manager</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-success" onclick="addUser()">Create User</button>
+                        <button type="button" class="btn btn-danger" onclick="toggleForm('addUserForm')">Cancel</button>
+                    </form>
+
+                    <div id="usersList" class="table-container"></div>
+                </div>
+
+                <!-- Product Management Module -->
+                <div id="productManagement" class="module">
+                    <h2>Product Management</h2>
+                    <p>Add, update, and manage inventory items</p>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-success" onclick="toggleForm('addProductForm')">+ Add New Product</button>
+                        <button class="btn btn-info" onclick="loadProducts()">View All Products</button>
+                    </div>
+
+                    <form id="addProductForm" class="form-modal" style="display:none;">
+                        <h3>Add New Product</h3>
+                        <div class="form-group">
+                            <label for="productName">Product Name:</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productBrand">Brand:</label>
+                            <input type="text" id="productBrand" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productPrice">Price:</label>
+                            <input type="number" id="productPrice" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productQuantity">Quantity:</label>
+                            <input type="number" id="productQuantity" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productMinStock">Minimum Stock Level:</label>
+                            <input type="number" id="productMinStock" required>
+                        </div>
+                        <button type="button" class="btn btn-success" onclick="addProduct()">Add Product</button>
+                        <button type="button" class="btn btn-danger" onclick="toggleForm('addProductForm')">Cancel</button>
+                    </form>
+
+                    <div id="productsList" class="table-container"></div>
+                </div>
+
+                <!-- Sales Monitoring Module -->
+                <div id="salesMonitoring" class="module">
+                    <h2>Sales Monitoring</h2>
+                    <p>Track all sales transactions and ensure accurate inventory updates</p>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-info" onclick="loadSales()">View All Sales</button>
+                        <button class="btn btn-warning" onclick="toggleFilter('dateFilterForm')">Filter by Date</button>
+                    </div>
+                    
+                    <div id="dateFilterForm" style="display:none; background: #f5f5f5; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <label for="dateFilter">Select Date:</label>
+                        <input type="date" id="dateFilter" style="padding: 8px; margin-right: 10px;">
+                        <button class="btn btn-primary" onclick="filterSalesByDate()">Filter</button>
+                    </div>
+
+                    <div id="salesList" class="table-container">
+                        <p class="empty-state">No sales transactions recorded yet</p>
+                    </div>
+                </div>
+
+                <!-- Report Generation Module -->
+                <div id="reportGeneration" class="module">
+                    <h2>Report Generation</h2>
+                    <p>Generate inventory reports, sales summaries, and restocking notifications</p>
+                    
+                    <div class="report-options">
+                        <div class="report-card">
+                            <h3>📦 Inventory Report</h3>
+                            <p>View current stock levels and product details</p>
+                            <button class="btn btn-primary" onclick="generateInventoryReport()">Generate Report</button>
+                        </div>
+                        
+                        <div class="report-card">
+                            <h3>💰 Sales Summary</h3>
+                            <p>View total sales, revenue, and transaction details</p>
+                            <button class="btn btn-primary" onclick="generateSalesReport()">Generate Report</button>
+                        </div>
+                        
+                        <div class="report-card">
+                            <h3>⚠️ Restocking Alerts</h3>
+                            <p>Products below minimum stock threshold</p>
+                            <button class="btn btn-primary" onclick="generateRestockingReport()">Generate Report</button>
+                        </div>
+
+                        <div class="report-card">
+                            <h3>📊 Revenue Analysis</h3>
+                            <p>Detailed analysis of sales and revenue metrics</p>
+                            <button class="btn btn-primary" onclick="generateRevenueAnalysis()">Generate Report</button>
+                        </div>
+                    </div>
+
+                    <div id="reportOutput" class="table-container"></div>
+                </div>
+
+                <!-- System Logs Module -->
+                <div id="systemLogs" class="module">
+                    <h2>System Logs</h2>
+                    <p>Monitor all user activities for auditing and accountability</p>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-info" onclick="loadSystemLogs()">View All Logs</button>
+                        <button class="btn btn-warning" onclick="toggleFilter('logFilterForm')">Filter Logs</button>
+                    </div>
+
+                    <div id="logFilterForm" style="display:none; background: #f5f5f5; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <label for="logSearch">Search:</label>
+                        <input type="text" id="logSearch" placeholder="Search user or activity..." style="padding: 8px; margin-right: 10px; width: 300px;">
+                        <button class="btn btn-primary" onclick="filterLogs()">Filter</button>
+                        <button class="btn btn-info" onclick="exportLogs()">Export as CSV</button>
+                    </div>
+
+                    <div id="logsList" class="table-container"></div>
+                </div>
+
+                <!-- Data Backup Module -->
+                <div id="dataBackup" class="module">
+                    <h2>Data Backup</h2>
+                    <p>Perform scheduled or manual backups of inventory and sales data</p>
+                    
+                    <div class="backup-info">
+                        <p><strong>Last Backup:</strong> <span id="lastBackup">Never</span></p>
+                        <p><strong>Backup Status:</strong> <span id="backupStatus">No backup in progress</span></p>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-success" onclick="performBackup()">Perform Manual Backup</button>
+                        <button class="btn btn-info" onclick="loadBackupHistory()">View Backup History</button>
+                        <button class="btn btn-warning" onclick="downloadBackup()">Download JSON Backup</button>
+                    </div>
+
+                    <div id="backupHistory" class="table-container"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Staff Dashboard -->
+    <div id="staffPage" class="page">
+        <nav class="navbar">
+            <div class="nav-container">
+                <h2 class="nav-title">AJ Bicycle Trading - Staff Portal</h2>
+                <div class="nav-user">
+                    <span id="staffUsername">Welcome, Staff</span>
+                    <button class="btn btn-logout" onclick="handleLogout()">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <aside class="sidebar">
+                <ul class="menu-list">
+                    <li><a href="#" onclick="showStaffModule('salesRecording')" class="menu-item active">💳 Sales Recording</a></li>
+                    <li><a href="#" onclick="showStaffModule('stockUpdate')" class="menu-item">📦 Stock Update</a></li>
+                    <li><a href="#" onclick="showStaffModule('productInfo')" class="menu-item">ℹ️ Product Information</a></li>
+                    <li><a href="#" onclick="showStaffModule('lowStockAlerts')" class="menu-item">⚠️ Low Stock Alerts</a></li>
+                    <li><a href="#" onclick="showStaffModule('reportViewing')" class="menu-item">📊 Report Viewing</a></li>
+                </ul>
+            </aside>
+
+            <main class="main-content">
+                <!-- Sales Recording Module -->
+                <div id="salesRecording" class="module active">
+                    <h2>Sales Recording</h2>
+                    <p>Record sales transactions and calculate totals automatically</p>
+                    
+                    <div class="sales-form-container">
+                        <h3>New Sales Transaction</h3>
+                        
+                        <div class="form-group">
+                            <label for="selectProduct">Select Product:</label>
+                            <select id="selectProduct">
+                                <option value="">Choose a product...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="saleQuantity">Quantity:</label>
+                            <input type="number" id="saleQuantity" min="1" value="1">
+                        </div>
+
+                        <button class="btn btn-success" onclick="addToCart()">Add to Cart</button>
+
+                        <div id="cartSection" class="cart-container" style="display:none;">
+                            <h3>Shopping Cart</h3>
+                            <div id="cartItems" class="cart-items"></div>
+                            <div class="cart-summary">
+                                <p><strong>Subtotal:</strong> ₱<span id="subtotal">0.00</span></p>
+                                <p><strong>Tax (12%):</strong> ₱<span id="tax">0.00</span></p>
+                                <p class="total"><strong>Total:</strong> ₱<span id="total">0.00</span></p>
+                            </div>
+                            <div class="payment-info">
+                                <div class="form-group">
+                                    <label for="amountPaid">Amount Paid:</label>
+                                    <input type="number" id="amountPaid" placeholder="0.00" step="0.01" onchange="calculateChange()">
+                                </div>
+                                <p><strong>Change:</strong> <input type="text" id="changeAmount" readonly value="₱0.00" style="border: none; background: #f5f5f5; padding: 5px; border-radius: 4px;"></p>
+                            </div>
+                            <button class="btn btn-primary" onclick="completeSale()">Complete Sale</button>
+                            <button class="btn btn-danger" onclick="cancelSale()">Cancel Sale</button>
+                        </div>
+                    </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Update Module -->
+                <div id="stockUpdate" class="module">
+                    <h2>Stock Update</h2>
+                    <p>Manually adjust inventory quantities after transactions</p>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-info" onclick="loadCurrentStock()">View Current Stock</button>
+                        <button class="btn btn-warning" onclick="toggleFilter('stockFilterForm')">Search Products</button>
+                    </div>
+
+                    <div id="stockFilterForm" style="display:none; background: #f5f5f5; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <input type="text" id="stockSearch" placeholder="Search by product name or brand..." style="padding: 8px; margin-right: 10px; width: 300px;">
+                        <button class="btn btn-primary" onclick="filterStockList()">Search</button>
+                    </div>
+
+                    <div id="stockTable" class="table-container"></div>
+                </div>
+
+                <!-- Product Information Module -->
+                <div id="productInfo" class="module">
+                    <h2>Product Information</h2>
+                    <p>Access details of all products including name, brand, price, and available stock</p>
+                    
+                    <div class="search-container">
+                        <input type="text" id="searchProduct" placeholder="Search products by name or brand..." onkeyup="filterProductsBySearch()">
+                        <button class="btn btn-info" onclick="loadAllProductsStaff()">View All Products</button>
+                    </div>
+
+                    <div id="productDisplay" class="product-grid"></div>
+                </div>
+
+                <!-- Low Stock Alerts Module -->
+                <div id="lowStockAlerts" class="module">
+                    <h2>Low Stock Alerts</h2>
+                    <p>Receive notifications when product levels fall below minimum threshold</p>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-warning" onclick="loadLowStockItems()">Check Low Stock Items</button>
+                    </div>
+
+                    <div id="alertsList" class="table-container"></div>
+                </div>
+
+                <!-- Report Viewing Module -->
+                <div id="reportViewing" class="module">
+                    <h2>Report Viewing</h2>
+                    <p>Access sales and inventory reports for daily operations</p>
+                    
+                    <div class="report-options">
+                        <div class="report-card">
+                            <h3>📋 Daily Sales Report</h3>
+                            <p>View today's sales transactions</p>
+                            <button class="btn btn-primary" onclick="viewDailySalesReport()">View Report</button>
+                        </div>
+                        
+                        <div class="report-card">
+                            <h3>📦 Stock Levels Report</h3>
+                            <p>Check current inventory levels</p>
+                            <button class="btn btn-primary" onclick="viewStockLevelsReport()">View Report</button>
+                        </div>
+
+                        <div class="report-card">
+                            <h3>📊 My Transactions</h3>
+                            <p>View your personal sales transactions</p>
+                            <button class="btn btn-primary" onclick="viewMyTransactions()">View Report</button>
+                        </div>
+                    </div>
+
+                    <div id="staffReportOutput" class="table-container"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Customer Page -->
+    <div id="customerPage" class="page">
+        <div class="dashboard-wrapper">
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <h1>🚴 AJ Bicycle Trading</h1>
+                    <span id="customerUsername">Welcome, Customer</span>
+                </div>
+                <div class="header-right">
+                    <span class="system-time">--:--:--</span>
+                    <button class="btn btn-logout" onclick="handleLogout()">🚪 Logout</button>
+                </div>
+            </header>
+
+            <main class="main-content" style="width: 100%;">
+                <!-- Customer Shop/Ordering Module -->
+                <div id="customerShop" class="module active">
+                    <h2>🛍️ Bicycle Shop</h2>
+                    <p>Browse our collection of bicycles and place your order</p>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-info" onclick="customerLoadProducts()">View Products</button>
+                        <button class="btn btn-warning" onclick="toggleFilter('customerProductSearchForm')">Search Products</button>
+                    </div>
+
+                    <div id="customerProductSearchForm" style="display:none; background: #f5f5f5; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <label for="customerProductSearch">Search:</label>
+                        <input type="text" id="customerProductSearch" placeholder="Search by product name or brand..." style="padding: 8px; margin-right: 10px; width: 300px;">
+                        <button class="btn btn-primary" onclick="customerFilterProducts()">Search</button>
+                    </div>
+
+                    <div id="customerProductsDisplay" class="product-grid"></div>
+                    
+                    <!-- Order Summary -->
+                    <div id="customerOrderSection" style="margin-top: 30px; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display:none;">
+                        <h3>📋 Order Summary</h3>
+                        <div id="customerOrderItems" style="margin: 15px 0;"></div>
+                        <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                            <p><strong>Subtotal:</strong> ₱<span id="customerSubtotal">0.00</span></p>
+                            <p><strong>Tax (12%):</strong> ₱<span id="customerTax">0.00</span></p>
+                            <p style="font-size: 18px;"><strong>Total:</strong> ₱<span id="customerTotal">0.00</span></p>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-success" onclick="customerCheckout()" style="flex: 1;">✅ Checkout</button>
+                            <button class="btn btn-danger" onclick="customerClearOrder()" style="flex: 1;">❌ Clear Order</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="bicycle.js"></script>
+</body>
+</html>
+
